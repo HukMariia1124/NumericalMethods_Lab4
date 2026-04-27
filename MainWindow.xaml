@@ -1,0 +1,359 @@
+﻿<Window x:Class="Lab4.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:oxy="http://oxyplot.org/wpf"
+        xmlns:local="clr-namespace:Lab4"
+        xmlns:vm="clr-namespace:Lab4.ViewModels"
+        Title="Лаб. робота №4 — Інтерполяція Лагранжа та сплайн"
+        WindowState="Maximized"
+        Background="#1f172e">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="Margin"                    Value="0,0,0,3"/>
+            <Setter Property="FontSize"                  Value="14"/>
+            <Setter Property="Background"                Value="#2a1f3d"/>
+            <Setter Property="Foreground"                Value="White"/>
+            <Setter Property="CaretBrush"                Value="White"/>
+            <Setter Property="BorderBrush"               Value="#84789c"/>
+            <Setter Property="Height"                    Value="28"/>
+            <Setter Property="VerticalContentAlignment"  Value="Center"/>
+            <Setter Property="Padding"                   Value="4,0"/>
+        </Style>
+
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Margin"      Value="3"/>
+            <Setter Property="FontSize"    Value="13"/>
+            <Setter Property="Background"  Value="#84789c"/>
+            <Setter Property="Foreground"  Value="White"/>
+            <Setter Property="Padding"     Value="10,4"/>
+            <Setter Property="Cursor"      Value="Hand"/>
+        </Style>
+
+        <Style x:Key="AccentButton" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background"  Value="#5a3d9c"/>
+            <Setter Property="FontWeight"  Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="ZoomResetButton" TargetType="{x:Type Button}">
+            <Setter Property="Background"       Value="#CC1f172e"/>
+            <Setter Property="Foreground"       Value="#a78bfa"/>
+            <Setter Property="FontSize"         Value="11"/>
+            <Setter Property="Padding"          Value="7,3"/>
+            <Setter Property="Margin"           Value="0"/>
+            <Setter Property="BorderBrush"      Value="#84789c"/>
+            <Setter Property="BorderThickness"  Value="1"/>
+            <Setter Property="Cursor"           Value="Hand"/>
+            <Setter Property="ToolTip"          Value="Скинути масштаб до початкового"/>
+        </Style>
+
+        <Style x:Key="LabelStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="Margin"             Value="0,6,0,2"/>
+            <Setter Property="FontSize"           Value="12"/>
+            <Setter Property="Foreground"         Value="#c8bfdd"/>
+            <Setter Property="VerticalAlignment"  Value="Center"/>
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize"    Value="13"/>
+            <Setter Property="FontWeight"  Value="SemiBold"/>
+            <Setter Property="Foreground"  Value="#a78bfa"/>
+            <Setter Property="Margin"      Value="0,8,0,4"/>
+        </Style>
+
+        <Style TargetType="{x:Type DataGrid}">
+            <Setter Property="Background"               Value="#f0edf8"/>
+            <Setter Property="Foreground"               Value="#1a1030"/>
+            <Setter Property="BorderBrush"              Value="#6a5a8a"/>
+            <Setter Property="BorderThickness"          Value="2"/>
+            <Setter Property="RowBackground"            Value="#e8e3f5"/>
+            <Setter Property="AlternatingRowBackground" Value="#e8e3f5"/>
+            <Setter Property="GridLinesVisibility"      Value="All"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#6a5a8a"/>
+            <Setter Property="VerticalGridLinesBrush"   Value="#6a5a8a"/>
+            <Setter Property="HeadersVisibility"        Value="Column"/>
+            <Setter Property="FontSize"                 Value="14"/>
+            <Setter Property="CanUserAddRows"           Value="False"/>
+            <Setter Property="AutoGenerateColumns"      Value="False"/>
+            <Setter Property="SelectionMode"            Value="Single"/>
+            <Setter Property="RowHeaderWidth"           Value="0"/>
+        </Style>
+
+        <Style TargetType="{x:Type DataGridRow}">
+            <Setter Property="Background"      Value="#e8e3f5"/>
+            <Setter Property="Foreground"      Value="#1a1030"/>
+            <Setter Property="BorderBrush"     Value="#6a5a8a"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#c5b8e8"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#d8d0f0"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="Background"              Value="#3d2a5a"/>
+            <Setter Property="Foreground"              Value="#e8e3f5"/>
+            <Setter Property="FontSize"                Value="13"/>
+            <Setter Property="FontWeight"              Value="SemiBold"/>
+            <Setter Property="Padding"                 Value="8,5"/>
+            <Setter Property="BorderBrush"             Value="#6a5a8a"/>
+            <Setter Property="BorderThickness"         Value="0,0,1,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="{x:Type DataGridCell}">
+            <Setter Property="Background"      Value="Transparent"/>
+            <Setter Property="Foreground"      Value="#1a1030"/>
+            <Setter Property="BorderBrush"     Value="#6a5a8a"/>
+            <Setter Property="BorderThickness" Value="0,0,1,0"/>
+            <Setter Property="Padding"         Value="4,2"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Foreground" Value="#1a1030"/>
+                    <Setter Property="BorderBrush" Value="#6a5a8a"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="{x:Type TabItem}">
+            <Setter Property="FontSize"    Value="12"/>
+            <Setter Property="Padding"     Value="12,5"/>
+            <Setter Property="Background"  Value="#1f172e"/>
+            <Setter Property="Foreground"  Value="#c8bfdd"/>
+            <Setter Property="BorderBrush" Value="#84789c"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="4,4,0,0"
+                                Margin="2,2,2,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter x:Name="TabHeader" ContentSource="Header"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              TextElement.FontSize="{TemplateBinding FontSize}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background"  Value="#2a1f3d"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#84789c"/>
+                                <Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#261c3d"/>
+                                <Setter TargetName="TabHeader" Property="TextElement.Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type RadioButton}">
+            <Setter Property="Foreground"  Value="#c8bfdd"/>
+            <Setter Property="FontSize"    Value="13"/>
+            <Setter Property="Margin"      Value="0,2,12,2"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="0.6*"/>
+        </Grid.RowDefinitions>
+
+        <!-- TOP ROW -->
+        <Grid Grid.Row="0" Margin="10,10,10,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT: input panel -->
+            <Border Grid.Column="0" BorderBrush="#84789c" BorderThickness="1"
+                    Background="#1f172e" Margin="0,0,6,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                    <StackPanel>
+
+                        <TextBlock Text="ЛАБОРАТОРНА РОБОТА №4"
+                                   FontSize="12" FontWeight="Bold"
+                                   Foreground="#a78bfa" Margin="0,0,0,2"/>
+                        <TextBlock Text="Інтерполяція Лагранжа та сплайн"
+                                   FontSize="11" Foreground="#84789c" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Вузлові точки (X, Y):" Style="{StaticResource SectionHeader}"/>
+                        <DataGrid x:Name="PointsGrid"
+                                  ItemsSource="{Binding Points}"
+                                  Height="156"
+                                  SelectionMode="Single">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="X" Binding="{Binding X, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                <DataGridTextColumn Header="Y" Binding="{Binding Y, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Button Content="＋ Додати" Command="{Binding AddPointCommand}"/>
+                            <Button Content="－ Видалити" Command="{Binding RemoveLastPointCommand}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Тип кубічного сплайну:" Style="{StaticResource SectionHeader}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Зімкнений" IsChecked="{Binding IsClampedSelected, Mode=TwoWay}"/>
+                            <RadioButton Content="Природній" IsChecked="{Binding IsNaturalSelected, Mode=TwoWay}"/>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsClampedSelected, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Гранична умова S'(x₀):" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding Dy0, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="Гранична умова S'(xₙ):" Style="{StaticResource LabelStyle}"/>
+                            <TextBox Text="{Binding Dyn, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Крок побудови h:" Style="{StaticResource SectionHeader}"/>
+                        <TextBox Text="{Binding Step, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <Button Content="▶  Розрахувати"
+                                Command="{Binding CalculateCommand}"
+                                Style="{StaticResource AccentButton}"
+                                Margin="0,10,0,3"/>
+                        <Button Content="📂  Завантажити з файлу (.txt)"
+                                Command="{Binding LoadFromFileCommand}"
+                                Margin="0,0,0,10"
+                                ToolTip="Формат: кожен рядок — X Y (або X;Y). Коментарі через # або //"/>
+
+                        <!-- Max error banner -->
+                        <Border Background="#1a2a1a" CornerRadius="4" Padding="8,6"
+                                Margin="0,0,0,4"
+                                Visibility="{Binding HasMaxError, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="📊 ПОХИБКА АПРОКСИМАЦІЇ"
+                                           Foreground="#6dff8a" FontSize="10" FontWeight="SemiBold"
+                                           Margin="0,0,0,3"/>
+                                <TextBlock Text="{Binding MaxErrorText}"
+                                           Foreground="#a0ffb0" FontSize="11"
+                                           TextWrapping="Wrap" FontFamily="Consolas"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#3d1a1a" CornerRadius="4" Padding="8,6"
+                                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding ErrorText}"
+                                       Foreground="#ff8080" FontSize="12" TextWrapping="Wrap"/>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- RIGHT: plots -->
+            <TabControl Grid.Column="1" Background="#2a1f3d" BorderBrush="#84789c">
+
+                <TabItem Header="📈  Графік: Лагранж та Сплайн">
+                    <Grid Background="#1a1228">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="28"/>
+                        </Grid.RowDefinitions>
+                        <oxy:PlotView Grid.Row="0" Model="{Binding MainPlot}" Background="Transparent"/>
+                        <Border Grid.Row="1" Background="#1a1228">
+                            <Button Content="⟲ Скинути масштаб"
+                                    Command="{Binding ResetMainZoomCommand}"
+                                    Style="{StaticResource ZoomResetButton}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0"/>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="📉  Різниця у невузлових точках">
+                    <Grid Background="#1a1228">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="28"/>
+                        </Grid.RowDefinitions>
+                        <oxy:PlotView Grid.Row="0" Model="{Binding DiffPlot}" Background="Transparent"/>
+                        <Border Grid.Row="1" Background="#1a1228">
+                            <Button Content="⟲ Скинути масштаб"
+                                    Command="{Binding ResetDiffZoomCommand}"
+                                    Style="{StaticResource ZoomResetButton}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,6,0"/>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+            </TabControl>
+        </Grid>
+
+        <!-- SPLITTER -->
+        <GridSplitter Grid.Row="1"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      Background="#2a1f3d"
+                      ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                      Cursor="SizeNS" Margin="0">
+            <GridSplitter.Template>
+                <ControlTemplate TargetType="GridSplitter">
+                    <Border Background="#2a1f3d">
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <Rectangle Width="40" Height="4" RadiusX="2" RadiusY="2"
+                                       Fill="#84789c" Margin="3,0"/>
+                            <Rectangle Width="40" Height="4" RadiusX="2" RadiusY="2"
+                                       Fill="#84789c" Margin="3,0"/>
+                            <Rectangle Width="40" Height="4" RadiusX="2" RadiusY="2"
+                                       Fill="#84789c" Margin="3,0"/>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </GridSplitter.Template>
+        </GridSplitter>
+
+        <!-- BOTTOM ROW -->
+        <Border Grid.Row="2" BorderBrush="#84789c" BorderThickness="2" Margin="10,4,10,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#2a1f3d" Padding="8,4">
+                    <TextBlock Text="РЕЗУЛЬТАТИ РОЗРАХУНКІВ"
+                               FontSize="12" FontWeight="SemiBold"
+                               Foreground="#a78bfa"/>
+                </Border>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Auto"
+                              Background="#160e24">
+                    <TextBlock Text="{Binding ResultText}"
+                               FontFamily="Consolas" FontSize="12"
+                               Foreground="#c8bfdd"
+                               Margin="10,6"
+                               TextWrapping="NoWrap"/>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>
